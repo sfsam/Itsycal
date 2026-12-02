@@ -4,6 +4,11 @@ GREEN="\033[0;32m"
 RED="\033[0;31m"
 NC="\033[0m" # No Color
 
+# Zips are downloaded through CloudFront (distribution E132015G90ISPF,
+# origin: the itsycal S3 bucket). S3 to CloudFront transfer is free;
+# downloads straight from S3 are billed as data transfer out.
+DOWNLOAD_URL_PREFIX="https://d1w6hgnrqxn8i.cloudfront.net"
+
 # Legacy version for macOS 11+. It is no longer built, so its appcast
 # item is hardcoded here and written alongside the current version's.
 # Sparkle offers each Mac the newest item its macOS supports.
@@ -102,7 +107,7 @@ cat > "${XML_PATH}" <<EOF
       <sparkle:releaseNotesLink>https://itsycal.s3.amazonaws.com/releasenotes.html</sparkle:releaseNotesLink>
       <pubDate>${DATE} +0000</pubDate>
       <enclosure
-          url="https://s3.amazonaws.com/itsycal/${ZIP_NAME}"
+          url="${DOWNLOAD_URL_PREFIX}/${ZIP_NAME}"
           ${EDDSA_AND_FILESIZE}
           sparkle:version="${VERSION}"
           sparkle:shortVersionString="${SHORT_VERSION_STRING}"
@@ -114,7 +119,7 @@ cat > "${XML_PATH}" <<EOF
       <sparkle:releaseNotesLink>${LEGACY_RELEASE_NOTES_LINK}</sparkle:releaseNotesLink>
       <pubDate>${LEGACY_DATE} +0000</pubDate>
       <enclosure
-          url="https://s3.amazonaws.com/itsycal/Itsycal-${LEGACY_SHORT_VERSION_STRING}.zip"
+          url="${DOWNLOAD_URL_PREFIX}/Itsycal-${LEGACY_SHORT_VERSION_STRING}.zip"
           ${LEGACY_EDDSA_AND_FILESIZE}
           sparkle:version="${LEGACY_VERSION}"
           sparkle:shortVersionString="${LEGACY_SHORT_VERSION_STRING}"
