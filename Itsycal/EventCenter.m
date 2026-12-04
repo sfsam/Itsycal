@@ -67,6 +67,9 @@ static NSComparisonResult CompareItemsOnDay(EventInfo *e1, EventInfo *e2); // se
 typedef EKEvent *(^EventMaker)(EKEventStore *store);
 static EventMaker EventMakerForEvent(EKEvent *event); // see below
 
+typedef EKReminder *(^ReminderMaker)(EKEventStore *store);
+static ReminderMaker ReminderMakerForReminder(EKReminder *reminder); // see below
+
 @implementation EventCenter {                      // Accessed on:
     EKEventStore         *_store;
     NSCalendar           *_cal; // user's calendar; see _nsCal in ViewController.m
@@ -176,8 +179,17 @@ static EventMaker EventMakerForEvent(EKEvent *event); // see below
     return cal.calendarIdentifier;
 }
 
+- (NSString *)defaultReminderListIdentifier {
+    EKCalendar *cal = [_store defaultCalendarForNewReminders];
+    return cal.calendarIdentifier;
+}
+
 - (EKEvent *)newEvent {
     return [EKEvent eventWithEventStore:_store];
+}
+
+- (EKReminder *)newReminder {
+    return [EKReminder reminderWithEventStore:_store];
 }
 
 - (BOOL)saveNewEvent:(EKEvent *)event undoManager:(NSUndoManager *)undoManager error:(NSError **)error {
@@ -187,6 +199,14 @@ static EventMaker EventMakerForEvent(EKEvent *event); // see below
     // Redo saves a fresh copy, since an event that has been
     // removed can't be saved again.
     [self _registerUndoForNewEvent:event maker:EventMakerForEvent(event) undoManager:undoManager];
+    return YES;
+}
+
+- (BOOL)saveNewReminder:(EKReminder *)reminder undoManager:(NSUndoManager *)undoManager error:(NSError **)error {
+    if (![_store saveReminder:reminder commit:YES error:error]) {
+        return NO;
+    }
+    [self _registerUndoForNewReminder:reminder maker:ReminderMakerForReminder(reminder) undoManager:undoManager];
     return YES;
 }
 
@@ -328,6 +348,37 @@ static EventMaker EventMakerForEvent(EKEvent *event); // see below
                 return;
             }
             [ec _registerUndoForNewEvent:copy maker:maker undoManager:weakUndoManager];
+        }];
+    }];
+}
+
+- (void)_registerUndoForNewReminder:(EKReminder *)reminder maker:(ReminderMaker)maker undoManager:(NSUndoManager *)undoManager {
+    NSString *identifier = reminder.calendarItemIdentifier;
+    NSArray *fingerprint = [self _undoFingerprintForReminder:reminder];
+    __weak NSUndoManager *weakUndoManager = undoManager;
+    [undoManager registerUndoWithTarget:self handler:^(EventCenter *ec) {
+        // Undo: remove the reminder, unless it is gone or has changed since we saved it.
+        EKReminder *saved = [ec _reminderWithIdentifier:identifier];
+        if (saved == nil || ![[ec _undoFingerprintForReminder:saved] isEqual:fingerprint]) {
+            NSBeep();
+            return;
+        }
+        NSError *error = nil;
+        
+        if (![ec->_store removeReminder:saved commit:YES error:&error]) {
+            if (error != nil) [[NSAlert alertWithError:error] runModal];
+            return;
+        }
+        
+        // Redo: save a fresh copy, then register undo for it.
+        [weakUndoManager registerUndoWithTarget:ec handler:^(EventCenter *ec) {
+            EKReminder *copy = maker(ec->_store);
+            NSError *error = nil;
+            if (![ec->_store saveReminder:copy commit:YES error:&error]) {
+                if (error != nil) [[NSAlert alertWithError:error] runModal];
+                return;
+            }
+            [ec _registerUndoForNewReminder:copy maker:maker undoManager:weakUndoManager];
         }];
     }];
 }
@@ -507,6 +558,16 @@ static EventMaker EventMakerForEvent(EKEvent *event); // see below
     return @[event.title ?: @"",
              event.calendar.calendarIdentifier ?: @"",
              @(event.isAllDay), start, end];
+}
+
+- (NSArray *)_undoFingerprintForReminder:(EKReminder *)reminder {
+    BOOL hasTime;
+    NSDate *date = DueDateForReminder(reminder, &hasTime, NULL);
+    return @[reminder.title ?: @"",
+             reminder.calendar.calendarIdentifier ?: @"",
+             @(reminder.isCompleted),
+             date ?: (id)NSNull.null,
+             @(hasTime)];
 }
 
 #pragma mark - Private (GCD thread pool)
@@ -1209,6 +1270,35 @@ static EventMaker EventMakerForEvent(EKEvent *event)
         }
         for (NSNumber *offset in alarmOffsets) {
             [copy addAlarm:[EKAlarm alarmWithRelativeOffset:offset.doubleValue]];
+        }
+        return copy;
+    };
+}
+
+static ReminderMaker ReminderMakerForReminder(EKReminder *reminder) {
+    NSString *title = reminder.title;
+    NSString *notes = reminder.notes;
+    NSString *listID = reminder.calendar.calendarIdentifier;
+    NSDateComponents *dueDate = [reminder.dueDateComponents copy];
+    NSArray *alarmValues = AlarmValuesOfReminder(reminder);
+    
+    return ^EKReminder *(EKEventStore *store) {
+        EKReminder *copy = [EKReminder reminderWithEventStore:store];
+        copy.title = title;
+        copy.notes = notes;
+        copy.calendar = [store calendarWithIdentifier:listID];
+        copy.dueDateComponents = [dueDate copy];
+        
+        for (EKAlarm *alarm in copy.alarms) {
+            [copy removeAlarm:alarm];
+        }
+        for (NSDictionary *value in alarmValues) {
+            EKAlarm *alarm = value[@"absoluteDate"]
+                ? [EKAlarm alarmWithAbsoluteDate:value[@"absoluteDate"]]
+                : [EKAlarm alarmWithRelativeOffset:[value[@"relativeOffset"] doubleValue]];
+            alarm.emailAddress = value[@"emailAddress"];
+            alarm.soundName    = value[@"soundName"];
+            [copy addAlarm:alarm];
         }
         return copy;
     };

@@ -30,6 +30,8 @@
 
 @property (nonatomic, readonly) NSString *defaultCalendarIdentifier;
 
+@property (nonatomic, readonly) NSString *defaultReminderListIdentifier;
+
 // Delegate is responsible for...
 @property (nonatomic, weak) id<EventCenterDelegate> delegate;
 
@@ -44,6 +46,14 @@
 - (BOOL)saveNewEvent:(EKEvent *)event undoManager:(NSUndoManager *)undoManager error:(NSError **)error;
 
 - (BOOL)removeEvent:(EKEvent *)event span:(EKSpan)span error:(NSError **)error;
+
+- (EKReminder *)newReminder;
+
+// Save a new reminder and register its undo (remove it) and
+// redo (save it again) with undoManager. Undo and redo do
+// nothing but beep if the reminder has changed since, e.g. in
+// Reminders or on another device.
+- (BOOL)saveNewReminder:(EKReminder *)reminder undoManager:(NSUndoManager *)undoManager error:(NSError **)error;
 
 // Check off or uncheck a reminder and register its undo and redo
 // with undoManager, as Calendar does. Checking off a repeating
