@@ -10,6 +10,7 @@
 #import "MoTableView.h"
 
 @protocol AgendaDelegate;
+@class EventInfo;
 
 @interface AgendaViewController : NSViewController <NSTableViewDataSource, NSTableViewDelegate, MoTableViewDelegate, NSMenuDelegate>
 
@@ -31,6 +32,8 @@
 - (void)scrollToTop;
 - (void)dimEventsIfNecessary;
 - (BOOL)clickFirstActiveZoomButton;
+// Scroll to info's row and show its popover, as if it was clicked.
+- (void)showPopoverForEventInfo:(EventInfo *)info;
 
 @end
 

@@ -77,6 +77,8 @@ static NSArray<NSString *> *ObservedDefaultsKeys(void)
     BOOL       _clockUsesTime;
     BOOL       _shouldShowMeetingIndicator;
     NSString  *_currentEventTitle; // timed event in progress, or nil
+    EventInfo *_menuBarEventInfo;  // the event that _currentEventTitle shows
+    CGFloat    _menuBarTitleWidth; // width of the title drawn left of the icon, or 0
     NSRect     _screenFrame;
     NSRect     _fallbackAnchor;
     BOOL       _usesFallbackPosition;
@@ -735,6 +737,7 @@ static NSArray<NSString *> *ObservedDefaultsKeys(void)
             [NSAttributedString alloc] initWithString:buttonText attributes:@{
             NSBaselineOffsetAttributeName: @(baselineOffset)}];
     }
+    _menuBarTitleWidth = 0;
     if ([defaults boolForKey:kShowEventTitleInMenuBar] && _currentEventTitle.length > 0) {
         accessibilityTitle = [accessibilityTitle stringByAppendingFormat:@", %@", _currentEventTitle];
         NSImage *composed = [self imageByPrependingText:_currentEventTitle toImage:_statusItem.button.image];
@@ -760,6 +763,7 @@ static NSArray<NSString *> *ObservedDefaultsKeys(void)
     NSSize textSize = [text sizeWithAttributes:attrs];
     CGFloat gap = image ? 4 : 0;
     CGFloat textWidth = ceil(textSize.width);
+    _menuBarTitleWidth = textWidth;
     NSSize imageSize = image ? image.size : NSZeroSize;
     NSSize size = NSMakeSize(textWidth + gap + imageSize.width, MAX(16, imageSize.height));
     NSImage *result = [NSImage imageWithSize:size flipped:NO drawingHandler:^BOOL (NSRect rect) {
@@ -1016,6 +1020,22 @@ static NSArray<NSString *> *ObservedDefaultsKeys(void)
 
 - (void)statusItemClicked:(id)sender
 {
+    // A click on the event title, left of the icon, shows that event's
+    // popover, like clicking the event in the agenda.
+    NSEvent *event = NSApp.currentEvent;
+    if (_menuBarEventInfo && _menuBarTitleWidth > 0 && event.window == _statusItem.button.window) {
+        NSButton *button = _statusItem.button;
+        // Use the mouse's screen position: the event's own location is not
+        // reliable for status item clicks.
+        NSPoint screenPoint = NSEvent.mouseLocation;
+        NSPoint windowPoint = [button.window convertRectFromScreen:(NSRect){screenPoint, NSZeroSize}].origin;
+        NSPoint p = [button convertPoint:windowPoint fromView:nil];
+        NSRect imageRect = [button.cell imageRectForBounds:button.bounds];
+        if (p.x >= NSMinX(imageRect) && p.x <= NSMinX(imageRect) + _menuBarTitleWidth + 2) {
+            [self showPopoverForMenuBarEvent];
+            return;
+        }
+    }
     // If there are multiple screens and Itsycal is showing
     // on one and the user clicks the menu item on another,
     // instead of a regular toggle, we want Itsycal to hide
@@ -1042,6 +1062,20 @@ static NSArray<NSString *> *ObservedDefaultsKeys(void)
     else {
         [self showItsycalWindow];
     }
+}
+
+- (void)showPopoverForMenuBarEvent
+{
+    EventInfo *info = _menuBarEventInfo;
+    if (info == nil) return;
+    // Make the agenda start on the event's day so its row exists.
+    MoDate date = MakeDateWithNSDate(info.date, _nsCal);
+    BOOL alreadyVisible = (self.itsycalWindow.occlusionState & NSWindowOcclusionStateVisible) != 0;
+    if (!alreadyVisible) [self showItsycalWindow];
+    if (CompareDates(_moCal.selectedDate, date) != 0) _moCal.selectedDate = date;
+    dispatch_async(dispatch_get_main_queue(), ^{
+        [self->_agendaVC showPopoverForEventInfo:info];
+    });
 }
 
 #pragma mark -
@@ -1460,6 +1494,7 @@ static NSArray<NSString *> *ObservedDefaultsKeys(void)
     NSDate *bestStart = nil;
     NSString *nextTitle = nil;
     NSDate *nextStart = nil;
+    EventInfo *currentInfo = nil, *nextInfo = nil;
     for (EventInfo *info in todayEvents) {
         if (info.event == nil || info.event.isAllDay || info.isRealAllDay) continue;
         NSString *title = [info.event.title stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet];
@@ -1468,6 +1503,7 @@ static NSArray<NSString *> *ObservedDefaultsKeys(void)
             if (nextStart == nil || [info.event.startDate compare:nextStart] == NSOrderedAscending) {
                 nextStart = info.event.startDate;
                 nextTitle = title;
+                nextInfo = info;
             }
             continue;
         }
@@ -1475,6 +1511,7 @@ static NSArray<NSString *> *ObservedDefaultsKeys(void)
         if (bestStart == nil || [info.event.startDate compare:bestStart] == NSOrderedAscending) {
             bestStart = info.event.startDate;
             currentTitle = title;
+            currentInfo = info;
         }
     }
     if (currentTitle == nil && nextTitle == nil
@@ -1487,6 +1524,7 @@ static NSArray<NSString *> *ObservedDefaultsKeys(void)
             if (nextStart == nil || [info.event.startDate compare:nextStart] == NSOrderedAscending) {
                 nextStart = info.event.startDate;
                 nextTitle = title;
+                nextInfo = info;
             }
         }
     }
@@ -1501,6 +1539,7 @@ static NSArray<NSString *> *ObservedDefaultsKeys(void)
         NSString *inText = [NSString stringWithFormat:NSLocalizedString(@"in %@", @"Time until the next event, e.g. 'in 25m'"), delay];
         currentTitle = [NSString stringWithFormat:@"%@ \u00B7 %@", nextTitle, inText];
     }
+    _menuBarEventInfo = currentInfo ?: nextInfo;
     BOOL titleChanged = !((currentTitle == nil && _currentEventTitle == nil) || [currentTitle isEqualToString:_currentEventTitle]);
     if (_shouldShowMeetingIndicator != show || titleChanged) {
         _shouldShowMeetingIndicator = show;

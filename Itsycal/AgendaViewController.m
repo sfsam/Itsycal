@@ -348,6 +348,27 @@ static const CGFloat kReminderFillGap = 1;
     [popoverVC popoverDidShow];
 }
 
+- (void)showPopoverForEventInfo:(EventInfo *)info
+{
+    // The EventInfo may have been replaced by a refetch, so match by event.
+    NSInteger row = -1;
+    for (NSInteger i = 0; i < (NSInteger)self.events.count; i++) {
+        EventInfo *candidate = self.events[i];
+        if (![candidate isKindOfClass:[EventInfo class]] || candidate.event == nil) continue;
+        if (candidate == info ||
+            ([candidate.event.eventIdentifier isEqualToString:info.event.eventIdentifier] &&
+             [candidate.event.startDate isEqualToDate:info.event.startDate] &&
+             [candidate.date isEqualToDate:info.date])) {
+            row = i;
+            break;
+        }
+    }
+    if (row == -1) return;
+    [_tv scrollRowToVisible:row];
+    [self.view layoutSubtreeIfNeeded];
+    [self showPopoverForRow:row];
+}
+
 - (void)showPopover:(id)sender
 {
     // Clicking the Overdue heading shows or hides the section.
