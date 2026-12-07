@@ -93,6 +93,9 @@ Itsycal est plus utile quand il peut afficher les événements de vos calendrier
 "Help" = "Aide";
 "Help…" = "Aide…";
 "Hide icon" = "Masquer l'icône";
+"Show event title" = "Afficher le titre de l'événement";
+"in %@" = "dans %@";
+"Include tomorrow's first event" = "Inclure le premier événement de demain";
 "Highlight:" = "Mettre en évidence :";
 "Itsycal cannot create a new event unless there is at least one calendar you have permission to modify." = "Itsycal ne peut pas créer de nouvel événement si vous ne possédez pas au moins un calendrier avec la permission de modification.";
 /* Accessibility description for menu bar icon showing the Itsycal face */

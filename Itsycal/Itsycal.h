@@ -25,6 +25,8 @@ extern NSString * const kShowMeetingIndicator;
 extern NSString * const kAllowOutsideApplicationsFolder;
 extern NSString * const kClockFormat;
 extern NSString * const kHideIcon;
+extern NSString * const kShowTomorrowEventInMenuBar; // next event may be tomorrow
+extern NSString * const kShowEventTitleInMenuBar; // title of the current event, left of the icon
 extern NSString * const kShowLocation;
 extern NSString * const kShowEventDots;
 extern NSString * const kUseColoredDots;

@@ -35,7 +35,7 @@
 static NSArray<NSString *> *ObservedDefaultsKeys(void)
 {
     return @[kShowEventDays, kMenuBarIconType, kShowMonthInIcon, kShowDayOfWeekInIcon,
-              kShowDaysWithNoEventsInAgenda, kShowMeetingIndicator, kHideIcon,
+              kShowDaysWithNoEventsInAgenda, kShowMeetingIndicator, kHideIcon, kShowEventTitleInMenuBar, kShowTomorrowEventInMenuBar,
               kBaselineOffset, kClockFormat, kWindowPosition, kShowCompletedReminders,
               kShowOverdueReminders];
 }
@@ -76,6 +76,7 @@ static NSArray<NSString *> *ObservedDefaultsKeys(void)
     BOOL       _clockUsesSeconds;
     BOOL       _clockUsesTime;
     BOOL       _shouldShowMeetingIndicator;
+    NSString  *_currentEventTitle; // timed event in progress, or nil
     NSRect     _screenFrame;
     NSRect     _fallbackAnchor;
     BOOL       _usesFallbackPosition;
@@ -734,8 +735,43 @@ static NSArray<NSString *> *ObservedDefaultsKeys(void)
             [NSAttributedString alloc] initWithString:buttonText attributes:@{
             NSBaselineOffsetAttributeName: @(baselineOffset)}];
     }
+    if ([defaults boolForKey:kShowEventTitleInMenuBar] && _currentEventTitle.length > 0) {
+        accessibilityTitle = [accessibilityTitle stringByAppendingFormat:@", %@", _currentEventTitle];
+        NSImage *composed = [self imageByPrependingText:_currentEventTitle toImage:_statusItem.button.image];
+        _statusItem.button.image = composed;
+        if (_statusItem.button.imagePosition == NSNoImage) {
+            _statusItem.button.imagePosition = _clockFormat ? NSImageLeft : NSImageOnly;
+        }
+    }
     _statusItem.button.accessibilityTitle = accessibilityTitle;
     [self adjustStatusItemWidthIfNecessary];
+}
+
+// Returns a template image with text drawn to the left of image
+// (which may be nil). Long text is truncated.
+- (NSImage *)imageByPrependingText:(NSString *)text toImage:(NSImage *)image
+{
+    static const NSUInteger kMaxChars = 30;
+    if (text.length > kMaxChars) {
+        text = [[text substringToIndex:kMaxChars - 1] stringByAppendingString:@"\u2026"];
+    }
+    NSFont *font = _statusItem.button.font ?: [NSFont menuBarFontOfSize:0];
+    NSDictionary *attrs = @{NSFontAttributeName: font};
+    NSSize textSize = [text sizeWithAttributes:attrs];
+    CGFloat gap = image ? 4 : 0;
+    CGFloat textWidth = ceil(textSize.width);
+    NSSize imageSize = image ? image.size : NSZeroSize;
+    NSSize size = NSMakeSize(textWidth + gap + imageSize.width, MAX(16, imageSize.height));
+    NSImage *result = [NSImage imageWithSize:size flipped:NO drawingHandler:^BOOL (NSRect rect) {
+        CGFloat textY = (NSHeight(rect) - textSize.height) / 2;
+        [text drawAtPoint:NSMakePoint(0, textY) withAttributes:@{NSFontAttributeName: font, NSForegroundColorAttributeName: NSColor.blackColor}];
+        if (image) {
+            [image drawAtPoint:NSMakePoint(textWidth + gap, (NSHeight(rect) - imageSize.height) / 2) fromRect:NSZeroRect operation:NSCompositingOperationSourceOver fraction:1];
+        }
+        return YES;
+    }];
+    result.template = YES;
+    return result;
 }
 
 - (void)adjustStatusItemWidthIfNecessary
@@ -1417,8 +1453,58 @@ static NSArray<NSString *> *ObservedDefaultsKeys(void)
             break;
         }
     }
-    if (_shouldShowMeetingIndicator != show) {
+    // Find the timed event in progress (earliest start wins) for the menu bar.
+    // If there is none, use the next timed event today with the time until it starts.
+    NSString *currentTitle = nil;
+    NSDate *now = NSDate.date;
+    NSDate *bestStart = nil;
+    NSString *nextTitle = nil;
+    NSDate *nextStart = nil;
+    for (EventInfo *info in todayEvents) {
+        if (info.event == nil || info.event.isAllDay || info.isRealAllDay) continue;
+        NSString *title = [info.event.title stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet];
+        if (title.length == 0) continue;
+        if ([info.event.startDate compare:now] == NSOrderedDescending) {
+            if (nextStart == nil || [info.event.startDate compare:nextStart] == NSOrderedAscending) {
+                nextStart = info.event.startDate;
+                nextTitle = title;
+            }
+            continue;
+        }
+        if ([now compare:info.event.endDate] != NSOrderedAscending) continue;
+        if (bestStart == nil || [info.event.startDate compare:bestStart] == NSOrderedAscending) {
+            bestStart = info.event.startDate;
+            currentTitle = title;
+        }
+    }
+    if (currentTitle == nil && nextTitle == nil
+        && [[NSUserDefaults standardUserDefaults] boolForKey:kShowTomorrowEventInMenuBar]) {
+        for (EventInfo *info in [self eventsForDate:AddDaysToDate(1, [self todayDate])]) {
+            if (info.event == nil || info.event.isAllDay || info.isRealAllDay) continue;
+            if ([info.event.startDate compare:now] != NSOrderedDescending) continue;
+            NSString *title = [info.event.title stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet];
+            if (title.length == 0) continue;
+            if (nextStart == nil || [info.event.startDate compare:nextStart] == NSOrderedAscending) {
+                nextStart = info.event.startDate;
+                nextTitle = title;
+            }
+        }
+    }
+    if (currentTitle == nil && nextTitle != nil) {
+        NSDateComponentsFormatter *fmt = [NSDateComponentsFormatter new];
+        fmt.allowedUnits = NSCalendarUnitHour | NSCalendarUnitMinute;
+        fmt.unitsStyle = NSDateComponentsFormatterUnitsStyleAbbreviated;
+        fmt.maximumUnitCount = 2;
+        // Round up so "in 0 min" is never shown.
+        NSTimeInterval delta = ceil([nextStart timeIntervalSinceDate:now] / 60) * 60;
+        NSString *delay = [fmt stringFromTimeInterval:delta];
+        NSString *inText = [NSString stringWithFormat:NSLocalizedString(@"in %@", @"Time until the next event, e.g. 'in 25m'"), delay];
+        currentTitle = [NSString stringWithFormat:@"%@ \u00B7 %@", nextTitle, inText];
+    }
+    BOOL titleChanged = !((currentTitle == nil && _currentEventTitle == nil) || [currentTitle isEqualToString:_currentEventTitle]);
+    if (_shouldShowMeetingIndicator != show || titleChanged) {
         _shouldShowMeetingIndicator = show;
+        _currentEventTitle = currentTitle;
         [self updateMenubarIcon];
     }
 }
@@ -1677,6 +1763,8 @@ static NSArray<NSString *> *ObservedDefaultsKeys(void)
              [keyPath isEqualToString:kShowDayOfWeekInIcon] ||
              [keyPath isEqualToString:kShowMeetingIndicator] ||
              [keyPath isEqualToString:kHideIcon] ||
+             [keyPath isEqualToString:kShowEventTitleInMenuBar] ||
+             [keyPath isEqualToString:kShowTomorrowEventInMenuBar] ||
              [keyPath isEqualToString:kBaselineOffset]) {
         [self updateMenubarIcon];
     }
