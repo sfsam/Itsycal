@@ -42,6 +42,8 @@
         kUseColoredDots:       @(YES),
         kThemePreference:      @0, // System=0, Light=1, Dark=2
         kHideIcon:             @(NO),
+        kShowEventTitleInMenuBar: @(YES),
+        kShowTomorrowEventInMenuBar: @(NO),
         kShowLocation:         @(NO),
         kSizePreference:       @0, // Small=0, Medium=1, Large=2
         kShowDaysWithNoEventsInAgenda: @(NO),
