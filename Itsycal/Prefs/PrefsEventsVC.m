@@ -18,6 +18,8 @@ static NSString * const kButtonCellId = @"ButtonCell";
 @end
 @interface CalendarCellView : NSView
 @property (nonatomic) NSButton *checkbox;
+@property (nonatomic) NSButton *highlightDates;
+@property (nonatomic) NSButton *showEventTitles;
 @end
 @interface ButtonCellView : NSView
 @property (nonatomic) NSButton *button;
@@ -187,6 +189,36 @@ static NSString * const kButtonCellId = @"ButtonCell";
 }
 
 #pragma mark -
+- (void)highlightDatesClicked:(NSButton *)checkbox
+{
+    [self updateDisplayOption:CalendarDisplayHighlightDates fromCheckbox:checkbox];
+}
+
+- (void)showEventTitlesClicked:(NSButton *)checkbox
+{
+    [self updateDisplayOption:CalendarDisplayShowEventTitles fromCheckbox:checkbox];
+}
+
+- (void)updateDisplayOption:(CalendarDisplayOptions)option fromCheckbox:(NSButton *)checkbox
+{
+    CalendarInfo *info = _sourcesAndCalendars[checkbox.tag];
+    NSString *identifier = info.calendar.calendarIdentifier;
+    NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
+    NSMutableDictionary *options = [[defaults dictionaryForKey:kCalendarDisplayOptions] mutableCopy] ?: [NSMutableDictionary new];
+    CalendarDisplayOptions flags = [options[identifier] unsignedIntegerValue];
+    if (checkbox.state == NSControlStateValueOn) {
+        flags |= option;
+    } else {
+        flags &= ~option;
+    }
+    if (flags) {
+        options[identifier] = @(flags);
+    } else {
+        [options removeObjectForKey:identifier];
+    }
+    [defaults setObject:options forKey:kCalendarDisplayOptions];
+}
+
 #pragma mark Reminders access
 
 // The table's rows: if calendar access is denied, first a message about
@@ -295,7 +327,12 @@ static NSString * const kButtonCellId = @"ButtonCell";
     }
     NSAttributedString *attrStr = [[NSAttributedString alloc] initWithString:str attributes:@{NSFontAttributeName: font}];
     CGRect attrStrRect = [attrStr boundingRectWithSize:CGSizeMake(textWidth, 10000) options:NSStringDrawingUsesLineFragmentOrigin | NSStringDrawingUsesFontLeading context:nil];
-    return NSHeight(attrStrRect) + 4 + 4; // plus top & bottom margins
+    CGFloat optionsHeight = 0;
+    if ([obj isKindOfClass:[CalendarInfo class]] &&
+        (((CalendarInfo *)obj).calendar.allowedEntityTypes & EKEntityMaskEvent)) {
+        optionsHeight = 20;
+    }
+    return NSHeight(attrStrRect) + 4 + 4 + optionsHeight;
 }
 
 - (BOOL)tableView:(NSTableView *)aTableView shouldSelectRow:(NSInteger)rowIndex
@@ -363,6 +400,21 @@ static NSString * const kButtonCellId = @"ButtonCell";
         calendar.checkbox.state = info.selected == NSControlStateValueOn;
         calendar.checkbox.tag = index; // see -calendarClicked:
         calendar.checkbox.attributedTitle = [[NSAttributedString alloc] initWithString:info.calendar.title attributes:@{NSForegroundColorAttributeName: info.calendar.color, NSFontAttributeName: [NSFont boldSystemFontOfSize:12]}];
+        BOOL showsOptions = (info.calendar.allowedEntityTypes & EKEntityMaskEvent) != 0;
+        NSDictionary *options = [[NSUserDefaults standardUserDefaults] dictionaryForKey:kCalendarDisplayOptions];
+        CalendarDisplayOptions flags = [options[info.calendar.calendarIdentifier] unsignedIntegerValue];
+
+        calendar.highlightDates.hidden = !showsOptions;
+        calendar.highlightDates.target = self;
+        calendar.highlightDates.action = @selector(highlightDatesClicked:);
+        calendar.highlightDates.tag = index;
+        calendar.highlightDates.state = (flags & CalendarDisplayHighlightDates) ? NSControlStateValueOn : NSControlStateValueOff;
+
+        calendar.showEventTitles.hidden = !showsOptions;
+        calendar.showEventTitles.target = self;
+        calendar.showEventTitles.action = @selector(showEventTitlesClicked:);
+        calendar.showEventTitles.tag = index;
+        calendar.showEventTitles.state = (flags & CalendarDisplayShowEventTitles) ? NSControlStateValueOn : NSControlStateValueOff;
         v = calendar;
     }
     return v;
@@ -416,6 +468,18 @@ static NSString * const kButtonCellId = @"ButtonCell";
         [self addSubview:_checkbox];
         [self addConstraints:[NSLayoutConstraint constraintsWithVisualFormat:@"H:|-4-[_checkbox]-4-|" options:0 metrics:nil views:@{@"_checkbox": _checkbox}]];
         [self addConstraints:[NSLayoutConstraint constraintsWithVisualFormat:@"V:|-4-[_checkbox]" options:0 metrics:nil views:@{@"_checkbox": _checkbox}]];
+
+        _highlightDates = [NSButton checkboxWithTitle:NSLocalizedString(@"Highlight dates", @"Calendar display option") target:nil action:nil];
+        _showEventTitles = [NSButton checkboxWithTitle:NSLocalizedString(@"Show event titles", @"Calendar display option") target:nil action:nil];
+        for (NSButton *option in @[_highlightDates, _showEventTitles]) {
+            option.translatesAutoresizingMaskIntoConstraints = NO;
+            option.font = [NSFont systemFontOfSize:11];
+            option.controlSize = NSControlSizeSmall;
+            [self addSubview:option];
+        }
+        MoVFLHelper *vfl = [[MoVFLHelper alloc] initWithSuperview:self metrics:nil views:NSDictionaryOfVariableBindings(_checkbox, _highlightDates, _showEventTitles)];
+        [vfl :@"H:|-24-[_highlightDates]-10-[_showEventTitles]-(>=4)-|" :NSLayoutFormatAlignAllCenterY];
+        [vfl :@"V:[_checkbox]-2-[_highlightDates]"];
     }
     return self;
 }

@@ -69,10 +69,10 @@
 - (void)addRow
 {
     NSMutableArray *cells = [_cells mutableCopy];
-    CGFloat sz = SizePref.cellSize;
+    CGFloat width = self.cellWidth, height = self.cellHeight;
     for (NSUInteger col = 0; col < _cols; col++) {
         MoCalCell *cell = [MoCalCell new];
-        [cell setFrame:NSMakeRect(sz * col, sz * _rows, sz, sz)];
+        [cell setFrame:NSMakeRect(width * col, height * _rows, width, height)];
         [_cellsView addSubview:cell];
         [cells addObject:cell];
     }
@@ -99,9 +99,8 @@
     if (!NSPointInRect(p, _cellsView.bounds)) {
         return nil;
     }
-    CGFloat sz = SizePref.cellSize;
-    NSInteger col = floor(p.x / sz);
-    NSInteger row = floor(p.y / sz);
+    NSInteger col = floor(p.x / self.cellWidth);
+    NSInteger row = floor(p.y / self.cellHeight);
     if (col < 0 || row < 0 || col >= _cols || row >= _rows) {
         return nil;
     }
@@ -125,26 +124,48 @@
 
 - (CGFloat)heightForRows:(NSUInteger)rows
 {
-    return SizePref.cellSize * rows + 2 * _vMargin;
+    return self.cellHeight * rows + 2 * _vMargin;
 }
 
 - (CGFloat)rowsForHeight:(CGFloat)height
 {
-    return (height - 2 * _vMargin) / SizePref.cellSize;
+    return (height - 2 * _vMargin) / self.cellHeight;
 }
 
 - (NSSize)intrinsicContentSize
 {
-    CGFloat width = SizePref.cellSize * _cols + 2 * _hMargin;
+    CGFloat width = self.cellWidth * _cols + 2 * _hMargin;
     return NSMakeSize(width, [self heightForRows:_rows]);
+}
+
+- (CGFloat)cellWidth
+{
+    return MAX(SizePref.cellSize, _minimumCellWidth);
+}
+
+- (CGFloat)cellHeight
+{
+    return SizePref.cellSize + _extraCellHeight;
+}
+
+- (void)setMinimumCellWidth:(CGFloat)minimumCellWidth
+{
+    _minimumCellWidth = minimumCellWidth;
+    [self sizeChanged:nil];
+}
+
+- (void)setExtraCellHeight:(CGFloat)extraCellHeight
+{
+    _extraCellHeight = extraCellHeight;
+    [self sizeChanged:nil];
 }
 
 - (void)sizeChanged:(id)sender
 {
-    CGFloat sz = SizePref.cellSize;
+    CGFloat width = self.cellWidth, height = self.cellHeight;
     for (NSUInteger row = 0; row < _rows; row++) {
         for (NSUInteger col = 0; col < _cols; col++) {
-            [_cells[row*_cols + col] setFrame:NSMakeRect(sz * col, sz * row, sz, sz)];
+            [_cells[row*_cols + col] setFrame:NSMakeRect(width * col, height * row, width, height)];
         }
     }
     [self invalidateIntrinsicContentSize];
