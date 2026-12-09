@@ -6,6 +6,24 @@ This project uses a Local.xcconfig file to handle code signing so that signing i
 cp Local.xcconfig.example Local.xcconfig
 ```
 
+### Per-calendar all-day display
+
+In **Settings → Events**, each event calendar has independent **Highlight dates**
+and **Show event titles** options. Display requires that the calendar is also
+checked. Both options default to off. Calendar colors come from the system
+calendar and can be changed in Calendar.app.
+
+`PrefsEventsVC` stores a bitmask per EventKit calendar identifier in the
+`CalendarDisplayOptions` user default. `ViewController` observes it and
+decorates the month grid from the same filtered daily EventKit entries used by
+the agenda. `EventCenter` assigns multi-day events to dates in the query range
+using an exclusive end date. Only actual all-day events contribute color or
+titles. The first eligible calendar color in agenda order wins, and eligible
+original titles are joined in the same order. `MoCalendar` gives the date grid
+more room when at least one selected calendar enables titles. `MoCalCell`
+truncates the title line, and the full event names are available in the agenda.
+Event dots use their existing color rules.
+
 ### Build and Notarize
 
 1. In Xcode, choose Product > Archive

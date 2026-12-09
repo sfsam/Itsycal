@@ -28,6 +28,7 @@
 #import "MoUtils.h"
 #import "Sparkle/SUUpdater.h"
 #import "Themer.h"
+#import "MoCalCell.h"
 #import "MenuTimer.h"
 
 // Keys observed in NSUserDefaults for preference changes. Registered in
@@ -37,7 +38,7 @@ static NSArray<NSString *> *ObservedDefaultsKeys(void)
     return @[kShowEventDays, kMenuBarIconType, kShowMonthInIcon, kShowDayOfWeekInIcon,
               kShowDaysWithNoEventsInAgenda, kShowMeetingIndicator, kHideIcon,
               kBaselineOffset, kClockFormat, kWindowPosition, kShowCompletedReminders,
-              kShowOverdueReminders];
+              kShowOverdueReminders, kCalendarDisplayOptions];
 }
 
 // One of a day's dot colors, for -dotColorsForDate:useColor:.
@@ -71,6 +72,7 @@ static NSArray<NSString *> *ObservedDefaultsKeys(void)
     NSDateFormatter       *_iconDateFormatter;
     NSTimeInterval         _inactiveTime;
     NSDictionary          *_filteredEventsForDate;
+    NSDictionary<NSString *, NSNumber *> *_calendarDisplayOptions;
     NSTimer   *_timer;
     NSString  *_clockFormat;
     BOOL       _clockUsesSeconds;
@@ -1198,6 +1200,32 @@ static NSArray<NSString *> *ObservedDefaultsKeys(void)
     [self updateAgenda];
 }
 
+- (void)configureEventDisplayForCell:(MoCalCell *)cell
+{
+    NSColor *dateColor = nil;
+    NSMutableArray<NSString *> *titles = nil;
+    if (_calendarDisplayOptions.count) {
+        for (EventInfo *info in [self eventsForDate:cell.date]) {
+            EKEvent *event = info.event;
+            if (!event.isAllDay) {
+                continue;
+            }
+            CalendarDisplayOptions flags = [_calendarDisplayOptions[event.calendar.calendarIdentifier] unsignedIntegerValue];
+            if (!dateColor && (flags & CalendarDisplayHighlightDates)) {
+                dateColor = event.calendar.color;
+            }
+            if ((flags & CalendarDisplayShowEventTitles) && event.title.length) {
+                if (!titles) {
+                    titles = [NSMutableArray new];
+                }
+                [titles addObject:event.title];
+            }
+        }
+    }
+    cell.dateColor = dateColor;
+    cell.eventTitle = [titles componentsJoinedByString:@" · "];
+}
+
 - (id<TooltipContent>)tooltipContentForDate:(MoDate)date
 {
     NSArray *events = [self eventsForDate:date];
@@ -1306,10 +1334,31 @@ static NSArray<NSString *> *ObservedDefaultsKeys(void)
 {
     //os_log(OS_LOG_DEFAULT, "%s", __FUNCTION__);
     _filteredEventsForDate = [_ec filteredEventsForDate];
-    [_moCal reloadData];
+    [self reloadCalendarEventDisplay];
     // Only the data changed. While the user is looking, keep their place.
     // (The agenda scrolls to the top when the window opens.)
     [self updateAgendaKeepingScrollPosition:self.itsycalWindow.isVisible];
+}
+
+- (void)reloadCalendarEventDisplay
+{
+    _calendarDisplayOptions = [[NSUserDefaults standardUserDefaults] dictionaryForKey:kCalendarDisplayOptions];
+    BOOL showsTitles = NO;
+    if (_calendarDisplayOptions.count) {
+        for (id item in [_ec sourcesAndCalendars]) {
+            if (![item isKindOfClass:[CalendarInfo class]]) {
+                continue;
+            }
+            CalendarInfo *info = item;
+            CalendarDisplayOptions flags = [_calendarDisplayOptions[info.calendar.calendarIdentifier] unsignedIntegerValue];
+            if (info.selected && (flags & CalendarDisplayShowEventTitles)) {
+                showsTitles = YES;
+                break;
+            }
+        }
+    }
+    _moCal.showEventTitles = showsTitles;
+    [_moCal reloadData];
 }
 
 - (MoDate)fetchStartDate
@@ -1686,6 +1735,9 @@ static NSArray<NSString *> *ObservedDefaultsKeys(void)
     else if ([keyPath isEqualToString:kShowCompletedReminders]) {
         // Completed reminders are only fetched when shown.
         [_ec refetchAll];
+    }
+    else if ([keyPath isEqualToString:kCalendarDisplayOptions]) {
+        [self reloadCalendarEventDisplay];
     }
     else if ([keyPath isEqualToString:kWindowPosition]) {
         // Move Itsycal now if it is showing (e.g., when pinned).
