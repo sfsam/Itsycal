@@ -364,12 +364,12 @@ static ReminderMaker ReminderMakerForReminder(EKReminder *reminder); // see belo
             return;
         }
         NSError *error = nil;
-        
+
         if (![ec->_store removeReminder:saved commit:YES error:&error]) {
             if (error != nil) [[NSAlert alertWithError:error] runModal];
             return;
         }
-        
+
         // Redo: save a fresh copy, then register undo for it.
         [weakUndoManager registerUndoWithTarget:ec handler:^(EventCenter *ec) {
             EKReminder *copy = maker(ec->_store);
@@ -1281,14 +1281,14 @@ static ReminderMaker ReminderMakerForReminder(EKReminder *reminder) {
     NSString *listID = reminder.calendar.calendarIdentifier;
     NSDateComponents *dueDate = [reminder.dueDateComponents copy];
     NSArray *alarmValues = AlarmValuesOfReminder(reminder);
-    
+
     return ^EKReminder *(EKEventStore *store) {
         EKReminder *copy = [EKReminder reminderWithEventStore:store];
         copy.title = title;
         copy.notes = notes;
         copy.calendar = [store calendarWithIdentifier:listID];
         copy.dueDateComponents = [dueDate copy];
-        
+
         for (EKAlarm *alarm in copy.alarms) {
             [copy removeAlarm:alarm];
         }

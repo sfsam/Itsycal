@@ -36,7 +36,7 @@
         [_segmented.topAnchor constraintEqualToAnchor:view.safeAreaLayoutGuide.topAnchor constant:10],
     ]];
     self.view = view;
-    
+
     _eventVC = [EventViewController new];
     _eventVC.ec = self.ec;
     _eventVC.enclosingPopover = self.enclosingPopover;
@@ -49,7 +49,7 @@
     _reminderVC.cal = self.cal;
     _reminderVC.calSelectedDate = self.calSelectedDate;
     _reminderVC.reminderUndoManager = self.itemUndoManager;
-    
+
     // Start with a new event, unless only reminders can be added.
     if (!self.ec.calendarAccessGranted &&
         self.ec.remindersAuthorizationStatus == EKAuthorizationStatusFullAccess) {
@@ -70,7 +70,7 @@
     // Remove the current view
     [_currentVC.view removeFromSuperview];
     [_currentVC removeFromParentViewController];
-    
+
     // Add the new one below the switch
     _currentVC = form;
     [self addChildViewController:form];

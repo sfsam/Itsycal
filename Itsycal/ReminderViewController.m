@@ -25,7 +25,7 @@
 {
     // View controller content view
     NSView *v = [NSView new];
-    
+
     // TextField maker
     NSTextField* (^txt)(NSString*, BOOL) = ^NSTextField* (NSString *stringValue, BOOL isEditable)
     {
@@ -44,7 +44,7 @@
         [v addSubview:txt];
         return txt;
     };
-    
+
     // PopUpButton maker
     NSPopUpButton* (^popup)(SEL) = ^NSPopUpButton* (SEL action) {
         NSPopUpButton *pop = [NSPopUpButton new];
@@ -54,7 +54,7 @@
         [v addSubview:pop];
         return pop;
     };
-    
+
     // Datepicker maker
     NSDatePicker* (^picker)(void) = ^NSDatePicker* () {
         NSDatePicker *picker = [NSDatePicker new];
@@ -67,7 +67,7 @@
         [v addSubview:picker];
         return picker;
     };
-    
+
     // Button maker
     NSButton* (^btn)(NSString*, id, SEL) = ^NSButton* (NSString *title, id target, SEL action)
     {
@@ -75,12 +75,12 @@
         [v addSubview:btn];
         return btn;
     };
-    
+
     // Title
     _title = txt(NSLocalizedString(@"New Reminder", @""), YES);
     _title.delegate = self;
     _title.font = [NSFont systemFontOfSize:16 weight:NSFontWeightMedium];
-    
+
     // Date checkbox
     _dateCheckbox = [NSButton new];
     _dateCheckbox.title = NSLocalizedString(@"Date", @"");
@@ -88,7 +88,7 @@
     _dateCheckbox.action = @selector(dateCheckboxClicked:);
     [_dateCheckbox setButtonType:NSButtonTypeSwitch];
     [v addSubview:_dateCheckbox];
-    
+
     // Time checkbox
     _timeCheckbox = [NSButton new];
     _timeCheckbox.title = NSLocalizedString(@"Time", @"");
@@ -96,28 +96,28 @@
     _timeCheckbox.action = @selector(timeCheckboxClicked:);
     [_timeCheckbox setButtonType:NSButtonTypeSwitch];
     [v addSubview:_timeCheckbox];
-    
+
     // Date picker
     _datePicker = picker();
     _datePicker.datePickerElements = NSDatePickerElementFlagYearMonthDay;
-    
+
     // Time picker
     _timePicker = picker();
     _timePicker.datePickerElements = NSDatePickerElementFlagHourMinute;
-    
+
     // Notes
     _notes = txt(NSLocalizedString(@"Add Notes", @""), YES);
-    
+
     // Save and Cancel button
     _saveButton = btn(NSLocalizedString(@"Save Reminder", @""), self, @selector(saveReminder:));
     _saveButton.enabled = NO;
     NSButton *cancelButton = btn(NSLocalizedString(@"Cancel", @""), self, @selector(cancelOperation:));
-    
+
     // List popup
     _listPopup = popup(@selector(listPopupChanged:));
     _listPopup.imagePosition = NSImageOnly;
-    
-    
+
+
     MoVFLHelper *vfl = [[MoVFLHelper alloc] initWithSuperview:v metrics:nil views:NSDictionaryOfVariableBindings(_title, _notes, cancelButton, _saveButton, _listPopup, _dateCheckbox, _timeCheckbox, _datePicker, _timePicker)];
     [vfl :@"V:|-[_title]-[_notes]-15-[_dateCheckbox]-[_timeCheckbox]-20-[_saveButton]-|"];
     [vfl :@"H:|-[_title(>=200)]-[_listPopup]-|" :NSLayoutFormatAlignAllCenterY];
@@ -159,14 +159,14 @@
     else {
         initialDate = [self.cal dateBySettingHour:8 minute:0 second:0 ofDate:self.calSelectedDate options:0];
     }
-    
+
     // Initial values
     _datePicker.dateValue = initialDate;
     _timePicker.dateValue = initialDate;
     _dateCheckbox.state = NSControlStateValueOn;
     _timeCheckbox.state = NSControlStateValueOff;
     [self updateDateControls];
-    
+
     NSImage* (^coloredDot)(NSColor *) = ^NSImage* (NSColor *color) {
         return [NSImage imageWithSize:NSMakeSize(8, 8) flipped:NO drawingHandler:^BOOL(NSRect dstRect) {
             [color set];
@@ -174,8 +174,8 @@
             return YES;
         }];
     };
-    
-    
+
+
     // Populate reminder list popup.
     NSString *defaultReminderListIdentifier = [self.ec defaultReminderListIdentifier];
     NSArray *sourcesAndCalendars = [self.ec sourcesAndCalendars];
@@ -251,7 +251,7 @@
     // Set time and date
     if (_dateCheckbox.state == NSControlStateValueOn) {
         NSCalendar *calendar = [NSCalendar calendarWithIdentifier:NSCalendarIdentifierGregorian];
-        
+
         NSDateComponents *dueDate = [calendar components:NSCalendarUnitYear | NSCalendarUnitMonth | NSCalendarUnitDay fromDate:_datePicker.dateValue];
         dueDate.calendar = calendar;
         if (_timeCheckbox.state == NSControlStateValueOn) {
@@ -290,7 +290,7 @@
 
 - (void)listPopupChanged:(id)sender
 {
-    
+
 }
 
 - (void)controlTextDidChange:(NSNotification *)obj
