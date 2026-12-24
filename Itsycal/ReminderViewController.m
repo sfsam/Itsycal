@@ -11,7 +11,8 @@
 #import "EventCenter.h"
 #import "MoVFLHelper.h"
 
-@implementation ReminderViewController {
+@implementation ReminderViewController
+{
     NSTextField *_title, *_notes;
     NSButton *_saveButton;
     NSPopUpButton *_listPopup;
@@ -125,7 +126,9 @@
     [vfl :@"H:|-[_timeCheckbox]-[_timePicker]" :NSLayoutFormatAlignAllBaseline];
     [vfl :@"H:[cancelButton]-[_saveButton]-|" :NSLayoutFormatAlignAllCenterY];
     [_timePicker.leadingAnchor constraintEqualToAnchor:_datePicker.leadingAnchor].active = YES;
-    
+    for (NSView *control in @[_title, _notes, _dateCheckbox, _datePicker, _timeCheckbox, _timePicker]) {
+        [control setContentHuggingPriority:999 forOrientation:NSLayoutConstraintOrientationVertical];
+    }
     v.translatesAutoresizingMaskIntoConstraints = NO;
     MoThemeView *view = [MoThemeView new];
     [view addSubview:v];
@@ -142,30 +145,28 @@
 {
     [super viewWillAppear];
 
-    self.view.window.defaultButtonCell = _saveButton.cell;
-    
-    if(!_didSetInitialValues) {
-        // If self.calSelectedDate is today, the initialStart is set to
-        // the next whole hour. Otherwise, 8am of self.calselectedDate.
-        NSDate *initialDate, *today = [NSDate new];
-        if ([self.cal isDate:self.calSelectedDate inSameDayAsDate:today]) {
-            NSInteger hour;
-            [self.cal getHour:&hour minute:NULL second:NULL nanosecond:NULL fromDate:today];
-            hour = (hour == 23) ? 0 : hour+1;
-            initialDate = [self.cal nextDateAfterDate:today matchingUnit:NSCalendarUnitHour value:hour options:NSCalendarMatchNextTimePreservingSmallerUnits];
-        }
-        else {
-            initialDate = [self.cal dateBySettingHour:8 minute:0 second:0 ofDate:self.calSelectedDate options:0];
-        }
-        
-        // Initial values
-        _datePicker.dateValue = initialDate;
-        _timePicker.dateValue = initialDate;
-        _dateCheckbox.state = NSControlStateValueOn;
-        _timeCheckbox.state = NSControlStateValueOff;
-        [self updateDateControls];
-        _didSetInitialValues = YES;
+    if (_didSetInitialValues) return;
+    _didSetInitialValues = YES;
+    // If self.calSelectedDate is today, the initialStart is set to
+    // the next whole hour. Otherwise, 8am of self.calselectedDate.
+    NSDate *initialDate, *today = [NSDate new];
+    if ([self.cal isDate:self.calSelectedDate inSameDayAsDate:today]) {
+        NSInteger hour;
+        [self.cal getHour:&hour minute:NULL second:NULL nanosecond:NULL fromDate:today];
+        hour = (hour == 23) ? 0 : hour+1;
+        initialDate = [self.cal nextDateAfterDate:today matchingUnit:NSCalendarUnitHour value:hour options:NSCalendarMatchNextTimePreservingSmallerUnits];
     }
+    else {
+        initialDate = [self.cal dateBySettingHour:8 minute:0 second:0 ofDate:self.calSelectedDate options:0];
+    }
+    
+    // Initial values
+    _datePicker.dateValue = initialDate;
+    _timePicker.dateValue = initialDate;
+    _dateCheckbox.state = NSControlStateValueOn;
+    _timeCheckbox.state = NSControlStateValueOff;
+    [self updateDateControls];
+    
     NSImage* (^coloredDot)(NSColor *) = ^NSImage* (NSColor *color) {
         return [NSImage imageWithSize:NSMakeSize(8, 8) flipped:NO drawingHandler:^BOOL(NSRect dstRect) {
             [color set];
@@ -220,6 +221,13 @@
     }
 }
 
+- (void)viewDidAppear
+{
+    [super viewDidAppear];
+    self.view.window.defaultButtonCell = _saveButton.cell;
+
+}
+
 - (void)saveReminder:(id)sender
 {
 
@@ -230,6 +238,7 @@
     if(notes.length > 0) {
         reminder.notes = notes;
     }
+    // Get the list to save the reminder to
     NSString *listID = _listPopup.selectedItem.representedObject;
     for (id obj in [self.ec sourcesAndCalendars]) {
         if (![obj isKindOfClass:[CalendarInfo class]]) continue;
@@ -239,6 +248,7 @@
             break;
         }
     }
+    // Set time and date
     if (_dateCheckbox.state == NSControlStateValueOn) {
         NSCalendar *calendar = [NSCalendar calendarWithIdentifier:NSCalendarIdentifierGregorian];
         
@@ -254,7 +264,7 @@
         }
         reminder.dueDateComponents = dueDate;
     }
-    
+    // Commit reminder
     NSError *error = nil;
     BOOL saved = [self.ec saveNewReminder:reminder undoManager:self.reminderUndoManager error:&error];
     if (saved == NO && error != nil) {

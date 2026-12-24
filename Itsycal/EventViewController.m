@@ -84,6 +84,7 @@ const NSUInteger kAlertMaxCount = 3;
     NSScrollView *_notesScrollView;
     NSLayoutConstraint *_notesScrollViewHeightConstraint;
     CGFloat _notesHeightOfOneLine;
+    BOOL _didSetInitialValues;
 }
 
 - (void)loadView
@@ -332,9 +333,8 @@ const NSUInteger kAlertMaxCount = 3;
 {
     [super viewWillAppear];
 
-    self.view.window.defaultButtonCell = _saveButton.cell;
-    // Update the Tab order when alert rows are added or removed.
-    self.view.window.autorecalculatesKeyViewLoop = YES;
+    if (_didSetInitialValues) return;
+    _didSetInitialValues = YES;
     
     // If self.calSelectedDate is today, the initialStart is set to
     // the next whole hour. Otherwise, 8am of self.calselectedDate.
@@ -425,6 +425,15 @@ const NSUInteger kAlertMaxCount = 3;
     // Populate alert popup AFTER calendar popup since its
     // contents depends on which calendar is selected.
     [self populateAlertPopup];
+}
+
+- (void)viewDidAppear
+{
+    [super viewDidAppear];
+    self.view.window.defaultButtonCell = _saveButton.cell;
+    // Update the Tab order when alert rows are added or removed.
+    self.view.window.autorecalculatesKeyViewLoop = YES;
+
 }
 
 - (NSInteger)defaultDurationInMinutesForNewEvent {

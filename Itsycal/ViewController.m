@@ -14,7 +14,7 @@
 #import "ItsycalWindow.h"
 #import "DatePickerVC.h"
 #import "SBCalendar.h"
-#import "EventViewController.h"
+#import "NewItemViewController.h"
 #import "TooltipController.h"
 #import "TooltipViewController.h"
 #import "PrefsVC.h"
@@ -339,15 +339,15 @@ static NSArray<NSString *> *ObservedDefaultsKeys(void)
         // See EventViewController -loadView.
         _newEventPopover.hasFullSizeContent = YES;
     }
-    EventViewController *eventVC = [EventViewController new];
-    eventVC.ec = _ec;
-    eventVC.enclosingPopover = _newEventPopover;
-    eventVC.cal = _nsCal;
-    eventVC.title = @"";
-    eventVC.calSelectedDate = MakeNSDateWithDate(_moCal.selectedDate, _nsCal);
-    eventVC.eventUndoManager = self.itsycalWindow.undoManager;
+    NewItemViewController *newItemVC = [NewItemViewController new];
+    newItemVC.ec = _ec;
+    newItemVC.enclosingPopover = _newEventPopover;
+    newItemVC.cal = _nsCal;
+    newItemVC.title = @"";
+    newItemVC.calSelectedDate = MakeNSDateWithDate(_moCal.selectedDate, _nsCal);
+    newItemVC.itemUndoManager = self.itsycalWindow.undoManager;
     
-    _newEventPopover.contentViewController = eventVC;
+    _newEventPopover.contentViewController = newItemVC;
     [_newEventPopover showRelativeToRect:_btnAdd.bounds ofView:_btnAdd preferredEdge:NSRectEdgeMinX];
 }
 
