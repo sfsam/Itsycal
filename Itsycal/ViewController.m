@@ -304,33 +304,6 @@ static NSArray<NSString *> *ObservedDefaultsKeys(void)
     
     [[NSApplication sharedApplication] activateIgnoringOtherApps:YES];
     
-    if (_ec.calendarAccessGranted == NO) {
-        NSAlert *alert = [NSAlert new];
-        alert.messageText = NSLocalizedString(@"Calendar access was denied.", @"");
-        alert.informativeText = NSLocalizedString(@"Itsycal is more useful when you allow it to add events to your calendars. You can change this setting in System Settings › Privacy & Security › Calendars.", @"");
-        [alert runModal];
-        return;
-    }
-    
-    // Confirm that there are calendars which can be modified
-    // and hold events (not just reminder lists).
-    BOOL atLeastOneModifiableCalendar = NO;
-    for (id obj in [_ec sourcesAndCalendars]) {
-        if ([obj isKindOfClass:[CalendarInfo class]] && 
-            ((CalendarInfo *)obj).calendar.allowsContentModifications &&
-            (((CalendarInfo *)obj).calendar.allowedEntityTypes & EKEntityMaskEvent)) {
-            atLeastOneModifiableCalendar = YES;
-            break;
-        }
-    }
-    if (atLeastOneModifiableCalendar == NO) {
-        NSAlert *alert = [NSAlert new];
-        alert.messageText = NSLocalizedString(@"There are no modifiable calendars.", @"");
-        alert.informativeText = NSLocalizedString(@"Itsycal cannot create a new event unless there is at least one calendar you have permission to modify.", @"");
-        [alert runModal];
-        return;
-    }
-
     if (!_newEventPopover) {
         _newEventPopover = [MoPopover new];
         _newEventPopover.animates = NO;

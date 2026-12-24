@@ -60,6 +60,7 @@ Itsycal은 캘린더 이벤트를 보여줄 수 있을 때 더 유용해요.";
 "Copy Meeting Link" = "미팅 링크 복사";
 /* Dark theme name */
 "Dark Theme" = "어두운 테마";
+"Date" = "날짜";
 "Date & Time…" = "날짜 및 시간…";
 "Datetime pattern" = "날짜/시간 형식";
 "Delete…" = "삭제…";
@@ -70,6 +71,7 @@ Itsycal은 캘린더 이벤트를 보여줄 수 있을 때 더 유용해요.";
 "Donate" = "후원";
 "End Repeat:" = "반복 종료:";
 "Ends:" = "종료:";
+"Event" = "이벤트";
 "Event List" = "이벤트 목록";
 /* Events prefs tab label */
 "Events" = "이벤트";
@@ -95,6 +97,7 @@ Itsycal은 캘린더 이벤트를 보여줄 수 있을 때 더 유용해요.";
 "Hide icon" = "아이콘 숨기기";
 "Highlight:" = "강조:";
 "Itsycal cannot create a new event unless there is at least one calendar you have permission to modify." = "새 이벤트를 만들려면 수정할 수 있는 캘린더가 하나 이상 필요해요.";
+"Itsycal cannot create a new reminder unless there is at least one list you have permission to modify." = "새 미리 알림을 만들려면 수정할 수 있는 목록이 하나 이상 필요해요.";
 /* Accessibility description for menu bar icon showing the Itsycal face */
 "Itsycal face" = "Itsycal 얼굴";
 "Itsycal is more useful when you allow it to add events to your calendars. You can change this setting in System Settings › Privacy & Security › Calendars." = "캘린더 접근을 허용해 주세요. Itsycal이 캘린더에 이벤트를 추가할 수 있으면 더 편하게 쓸 수 있어요.";
@@ -125,6 +128,7 @@ Itsycal을 종료한 뒤 응용 프로그램 폴더로 옮기고 다시 열어 �
 /* Repeat ends never */
 "Never" = "안 함";
 "New Event" = "새 이벤트";
+"New Reminder" = "새로운 미리 알림";
 /* Tooltip for the calendar's button that shows the next month */
 "Next Month" = "다음 달";
 "No events" = "이벤트 없음";
@@ -145,12 +149,14 @@ Itsycal을 종료한 뒤 응용 프로그램 폴더로 옮기고 다시 열어 �
 /* Tooltip for the calendar's button that shows the previous month */
 "Previous Month" = "이전 달";
 "Quit Itsycal" = "Itsycal 종료";
+"Reminder" = "미리 알림";
 /* Heading in Settings before reminders access is granted */
 "Reminders" = "미리 알림";
 "Reminders access denied. You can change this setting in System Settings › Privacy & Security › Reminders" = "미리 알림 접근이 거부되었어요. 이 설정은 시스템 설정 › 개인정보 보호 및 보안 › 미리 알림에서 변경할 수 있어요.";
 "Repeat:" = "반복:";
 "Saturday" = "토요일";
 "Save Event" = "이벤트 저장하기";
+"Save Reminder" = "미리 알림 저장하기";
 "Settings…" = "설정…";
 "Show calendar weeks" = "캘린더 주차 표시";
 "Show completed reminders" = "완료된 미리 알림 표시";
@@ -179,7 +185,9 @@ Itsycal을 종료한 뒤 응용 프로그램 폴더로 옮기고 다시 열어 �
 /* Alert box message when we fail to launch the Calendar application */
 "The Calendar application could not be found." = "캘린더 앱을 찾을 수 없어요.";
 "There are no modifiable calendars." = "수정할 수 있는 캘린더가 없어요.";
+"There are no modifiable reminder lists." = "수정할 수 있는 미리 알림 목록이 없어요.";
 "Thursday" = "목요일";
+"Time" = "시간";
 /* Menu section header for the countdown timer */
 "Timer" = "타이머";
 /* Accessibility label for the timer's minutes slider */

@@ -2,4 +2,4 @@
 
 "NSCalendarsFullAccessUsageDescription" = "Itsycal è più utile quando è in grado di visualizzare eventi dai calendari. È possibile modificare questa impostazione in Impostazioni di Sistema › Privacy e sicurezza › Calendari.";
 
-"NSRemindersFullAccessUsageDescription" = "Itsycal può visualizzare i promemoria insieme agli eventi. È possibile modificare questa impostazione in Impostazioni di Sistema › Privacy e sicurezza › Promemoria";
+"NSRemindersFullAccessUsageDescription" = "Itsycal può visualizzare i promemoria insieme agli eventi e aggiungerne di nuovi. È possibile modificare questa impostazione in Impostazioni di Sistema › Privacy e sicurezza › Promemoria";

@@ -60,6 +60,7 @@ Itsycal is more useful when it can display events from your calendars. You can c
 "Copy Meeting Link" = "复制会议链接";
 /* Dark theme name */
 "Dark Theme" = "深色主题";
+"Date" = "日期";
 "Date & Time…" = "日期与时间…";
 "Datetime pattern" = "日期时间模式";
 "Delete…" = "删除…";
@@ -70,6 +71,7 @@ Itsycal is more useful when it can display events from your calendars. You can c
 "Donate" = "捐";
 "End Repeat:" = "结束重复：";
 "Ends:" = "结束时间：";
+"Event" = "事件";
 "Event List" = "事件列表";
 /* Events prefs tab label */
 "Events" = "事件";
@@ -95,6 +97,7 @@ Itsycal is more useful when it can display events from your calendars. You can c
 "Hide icon" = "隐藏图标";
 "Highlight:" = "高亮：";
 "Itsycal cannot create a new event unless there is at least one calendar you have permission to modify." = "除非有至少一个有权限修改的日历，否则 Itsycal 无法创建新事件。";
+"Itsycal cannot create a new reminder unless there is at least one list you have permission to modify." = "除非有至少一个有权限修改的列表，否则 Itsycal 无法创建新提醒事项。";
 /* Accessibility description for menu bar icon showing the Itsycal face */
 "Itsycal face" = "Itsycal 笑脸";
 "Itsycal is more useful when you allow it to add events to your calendars. You can change this setting in System Settings › Privacy & Security › Calendars." = "当你允许 Itsycal 将事件添加到你的日历中时会更好用。你可以在 “系统设置 › 隐私与安全 › 日历” 中更改此设置。";
@@ -125,6 +128,7 @@ Please quit Itsycal, move it to the Applications folder, and relaunch." = "必�
 /* Repeat ends never */
 "Never" = "从不";
 "New Event" = "新事件";
+"New Reminder" = "新提醒事项";
 /* Tooltip for the calendar's button that shows the next month */
 "Next Month" = "下个月";
 "No events" = "不显示";
@@ -145,6 +149,7 @@ Please quit Itsycal, move it to the Applications folder, and relaunch." = "必�
 /* Tooltip for the calendar's button that shows the previous month */
 "Previous Month" = "上个月";
 "Quit Itsycal" = "退出 Itsycal";
+"Reminder" = "提醒事项";
 /* Heading in Settings before reminders access is granted */
 "Reminders" = "提醒事项";
 "Reminders access denied. You can change this setting in System Settings › Privacy & Security › Reminders" = "提醒事项访问被拒绝。你可以在 “系统设置 › 隐私与安全 › 提醒事项” 中更改此设置。";
@@ -152,6 +157,7 @@ Please quit Itsycal, move it to the Applications folder, and relaunch." = "必�
 "Saturday" = "星期六";
 "Settings…" = "设置…";
 "Save Event" = "保存事件";
+"Save Reminder" = "保存提醒事项";
 "Show calendar weeks" = "显示日历周";
 "Show completed reminders" = "显示已完成的提醒事项";
 "Show day of week in icon" = "在图标中显示星期几";
@@ -179,7 +185,9 @@ Please quit Itsycal, move it to the Applications folder, and relaunch." = "必�
 /* Alert box message when we fail to launch the Calendar application */
 "The Calendar application could not be found." = "找不到日历应用程序。";
 "There are no modifiable calendars." = "没有可修改的日历。";
+"There are no modifiable reminder lists." = "没有可修改的提醒事项列表。";
 "Thursday" = "星期四";
+"Time" = "时间";
 /* Menu section header for the countdown timer */
 "Timer" = "计时器";
 /* Accessibility label for the timer's minutes slider */

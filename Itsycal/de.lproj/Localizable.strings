@@ -60,6 +60,7 @@ Itsycal ist nützlicher, wenn es Ereignisse aus Ihren Kalendern anzeigen kann. S
 "Copy Meeting Link" = "Meeting-Link kopieren";
 /* Dark theme name */
 "Dark Theme" = "Dunkles Design";
+"Date" = "Datum";
 "Date & Time…" = "Datum & Uhrzeit …";
 "Datetime pattern" = "Datum & Zeit Muster";
 "Delete…" = "Löschen …";
@@ -70,6 +71,7 @@ Itsycal ist nützlicher, wenn es Ereignisse aus Ihren Kalendern anzeigen kann. S
 "Donate" = "Spenden";
 "End Repeat:" = "Beenden:";
 "Ends:" = "Bis:";
+"Event" = "Ereignis";
 "Event List" = "Ereignisliste";
 /* Events prefs tab label */
 "Events" = "Ereignisse";
@@ -95,6 +97,7 @@ Itsycal ist nützlicher, wenn es Ereignisse aus Ihren Kalendern anzeigen kann. S
 "Hide icon" = "Menüleistensymbol verbergen";
 "Highlight:" = "Hervorheben:";
 "Itsycal cannot create a new event unless there is at least one calendar you have permission to modify." = "Itsycal kann kein neues Ereignis erstellen, wenn es keinen Kalender gibt, den Sie bearbeiten dürfen.";
+"Itsycal cannot create a new reminder unless there is at least one list you have permission to modify." = "Itsycal kann keine neue Erinnerung erstellen, wenn es keine Liste gibt, die Sie bearbeiten dürfen.";
 /* Accessibility description for menu bar icon showing the Itsycal face */
 "Itsycal face" = "Itsycal-Gesicht";
 "Itsycal is more useful when you allow it to add events to your calendars. You can change this setting in System Settings › Privacy & Security › Calendars." = "Itsycal ist nützlicher, wenn Sie ihm erlauben, Ereignisse zu Ihren Kalendern hinzuzufügen. Sie können diese Einstellung unter Systemeinstellungen › Datenschutz & Sicherheit › Kalender anpassen.";
@@ -125,6 +128,7 @@ Bitte beenden Sie Itsycal, es in den Programme-Ordner zu verschieben, und erneut
 /* Repeat ends never */
 "Never" = "Niemals";
 "New Event" = "Neues Ereignis";
+"New Reminder" = "Neue Erinnerung";
 /* Tooltip for the calendar's button that shows the next month */
 "Next Month" = "Nächster Monat";
 "No events" = "Keine Ereignisse";
@@ -145,12 +149,14 @@ Bitte beenden Sie Itsycal, es in den Programme-Ordner zu verschieben, und erneut
 /* Tooltip for the calendar's button that shows the previous month */
 "Previous Month" = "Vorheriger Monat";
 "Quit Itsycal" = "Itsycal beenden";
+"Reminder" = "Erinnerung";
 /* Heading in Settings before reminders access is granted */
 "Reminders" = "Erinnerungen";
 "Reminders access denied. You can change this setting in System Settings › Privacy & Security › Reminders" = "Zugriff auf Erinnerungen verweigert. Sie können diese Einstellung unter Systemeinstellungen › Datenschutz & Sicherheit › Erinnerungen anpassen.";
 "Repeat:" = "Wiederholen:";
 "Saturday" = "Samstag";
 "Save Event" = "Ereignis sichern";
+"Save Reminder" = "Erinnerung sichern";
 "Settings…" = "Einstellungen …";
 "Show calendar weeks" = "Kalenderwoche anzeigen";
 "Show completed reminders" = "Erledigte Erinnerungen anzeigen";
@@ -179,7 +185,9 @@ Bitte beenden Sie Itsycal, es in den Programme-Ordner zu verschieben, und erneut
 /* Alert box message when we fail to launch the Calendar application */
 "The Calendar application could not be found." = "Die Kalender-Anwendung konnte nicht gefunden werden.";
 "There are no modifiable calendars." = "Keine beschreibbaren Kalender.";
+"There are no modifiable reminder lists." = "Keine beschreibbaren Erinnerungslisten.";
 "Thursday" = "Donnerstag";
+"Time" = "Uhrzeit";
 /* Menu section header for the countdown timer */
 "Timer" = "Timer";
 /* Accessibility label for the timer's minutes slider */

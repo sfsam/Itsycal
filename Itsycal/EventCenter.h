@@ -25,7 +25,8 @@
 
 // Has the user granted, denied or not yet been asked for
 // reminders access? Itsycal only asks when the user clicks
-// Show Reminders in Prefs, never at launch.
+// Show Reminders in Prefs or Reminder in the new item popover,
+// never at launch.
 @property (nonatomic, readonly) EKAuthorizationStatus remindersAuthorizationStatus;
 
 @property (nonatomic, readonly) NSString *defaultCalendarIdentifier;

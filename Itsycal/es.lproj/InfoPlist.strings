@@ -2,4 +2,4 @@
 
 "NSCalendarsFullAccessUsageDescription" = "Itsycal es más útil cuando puede mostrar los eventos de sus calendarios. Puede cambiar esta configuración en Ajustes del Sistema › Privacidad y seguridad › Calendarios.";
 
-"NSRemindersFullAccessUsageDescription" = "Itsycal puede mostrar sus recordatorios junto a sus eventos. Puede cambiar esta configuración en Ajustes del Sistema › Privacidad y seguridad › Recordatorios";
+"NSRemindersFullAccessUsageDescription" = "Itsycal puede mostrar sus recordatorios junto a sus eventos y agregar otros nuevos. Puede cambiar esta configuración en Ajustes del Sistema › Privacidad y seguridad › Recordatorios";

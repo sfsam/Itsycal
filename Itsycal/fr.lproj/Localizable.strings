@@ -60,6 +60,7 @@ Itsycal est plus utile quand il peut afficher les événements de vos calendrier
 "Copy Meeting Link" = "Copier le lien de la réunion";
 /* Dark theme name */
 "Dark Theme" = "Thème sombre";
+"Date" = "Date";
 "Date & Time…" = "Date et heure…";
 "Datetime pattern" = "Modèle de date et d'heure";
 "Delete…" = "Supprimer…";
@@ -70,6 +71,7 @@ Itsycal est plus utile quand il peut afficher les événements de vos calendrier
 "Donate" = "Faire un don";
 "End Repeat:" = "Fin de la récurrence :";
 "Ends:" = "Se termine :";
+"Event" = "Événement";
 "Event List" = "Liste des événements";
 /* Events prefs tab label */
 "Events" = "Événements";
@@ -95,6 +97,7 @@ Itsycal est plus utile quand il peut afficher les événements de vos calendrier
 "Hide icon" = "Masquer l'icône";
 "Highlight:" = "Mettre en évidence :";
 "Itsycal cannot create a new event unless there is at least one calendar you have permission to modify." = "Itsycal ne peut pas créer de nouvel événement si vous ne possédez pas au moins un calendrier avec la permission de modification.";
+"Itsycal cannot create a new reminder unless there is at least one list you have permission to modify." = "Itsycal ne peut pas créer de nouveau rappel si vous ne possédez pas au moins une liste avec la permission de modification.";
 /* Accessibility description for menu bar icon showing the Itsycal face */
 "Itsycal face" = "Visage d'Itsycal";
 "Itsycal is more useful when you allow it to add events to your calendars. You can change this setting in System Settings › Privacy & Security › Calendars." = "Itsycal est plus utile lorsque vous lui permettez d'ajouter des événements à vos calendriers. Vous pouvez modifier ce paramètre dans les Réglages Système › Confidentialité et sécurité › Calendriers.";
@@ -125,6 +128,7 @@ S'il vous plaît quitter Itsycal, le déplacer dans le dossier Applications, et 
 /* Repeat ends never */
 "Never" = "jamais";
 "New Event" = "Nouvel événement";
+"New Reminder" = "Nouveau rappel";
 /* Tooltip for the calendar's button that shows the next month */
 "Next Month" = "Mois suivant";
 "No events" = "aucun événement";
@@ -145,12 +149,14 @@ S'il vous plaît quitter Itsycal, le déplacer dans le dossier Applications, et 
 /* Tooltip for the calendar's button that shows the previous month */
 "Previous Month" = "Mois précédent";
 "Quit Itsycal" = "Quitter Itsycal";
+"Reminder" = "Rappel";
 /* Heading in Settings before reminders access is granted */
 "Reminders" = "Rappels";
 "Reminders access denied. You can change this setting in System Settings › Privacy & Security › Reminders" = "Accès aux rappels refusé. Vous pouvez modifier ce paramètre dans les Réglages Système › Confidentialité et sécurité › Rappels.";
 "Repeat:" = "Récurrence:";
 "Saturday" = "samedi";
 "Save Event" = "Enregistrer l'événement";
+"Save Reminder" = "Enregistrer le rappel";
 "Settings…" = "Réglages…";
 "Show calendar weeks" = "Afficher les numéros de semaine";
 "Show completed reminders" = "Afficher les rappels terminés";
@@ -179,7 +185,9 @@ S'il vous plaît quitter Itsycal, le déplacer dans le dossier Applications, et 
 /* Alert box message when we fail to launch the Calendar application */
 "The Calendar application could not be found." = "L'application Calendrier est introuvable.";
 "There are no modifiable calendars." = "Aucun calendrier n’est modifiable.";
+"There are no modifiable reminder lists." = "Aucune liste de rappels n’est modifiable.";
 "Thursday" = "jeudi";
+"Time" = "Heure";
 /* Menu section header for the countdown timer */
 "Timer" = "Minuteur";
 /* Accessibility label for the timer's minutes slider */
