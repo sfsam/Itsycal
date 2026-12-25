@@ -1290,8 +1290,6 @@ static NSURL *MeetingURLInText(NSString *text)
             || [scheme isEqualToString:@"msteams"]
             || [scheme isEqualToString:@"chime"]
             || hostIs(@"meet.google.com")
-            || ((hostIs(@"telemost.yandex.ru") || hostIs(@"telemost.360.yandex.ru"))
-                && ([path hasPrefix:@"/j/"] || [path hasPrefix:@"/join"]))
             || hostIs(@"hangouts.google.com")
             || hostIs(@"webex.com")
             || (hostIs(@"gotomeeting.com") && [path hasPrefix:@"/join"])
@@ -1306,7 +1304,9 @@ static NSURL *MeetingURLInText(NSString *text)
             || (hostIs(@"youcanbook.me") && [path hasPrefix:@"/zoom/"])
             || (hostIs(@"vk.com") && [path hasPrefix:@"/call/"])
             || (hostIs(@"max.ru") && [path hasPrefix:@"/joincall/"])
-            || (hostIs(@"ktalk.ru") && ![host isEqualToString:@"ktalk.ru"] && url.pathComponents.count == 2)) {
+            || (hostIs(@"ktalk.ru") && ![host isEqualToString:@"ktalk.ru"] && url.pathComponents.count == 2)
+            || ((hostIs(@"telemost.yandex.ru") || hostIs(@"telemost.360.yandex.ru"))
+                && ([path hasPrefix:@"/j/"] || [path hasPrefix:@"/join"]))) {
             meetingURL = url;
             *stop = YES;
         }
