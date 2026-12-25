@@ -1290,6 +1290,8 @@ static NSURL *MeetingURLInText(NSString *text)
             || [scheme isEqualToString:@"msteams"]
             || [scheme isEqualToString:@"chime"]
             || hostIs(@"meet.google.com")
+            || ((hostIs(@"telemost.yandex.ru") || hostIs(@"telemost.360.yandex.ru"))
+                && ([path hasPrefix:@"/j/"] || [path hasPrefix:@"/join"]))
             || hostIs(@"hangouts.google.com")
             || hostIs(@"webex.com")
             || (hostIs(@"gotomeeting.com") && [path hasPrefix:@"/join"])
