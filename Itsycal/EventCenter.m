@@ -1304,7 +1304,9 @@ static NSURL *MeetingURLInText(NSString *text)
             || (hostIs(@"youcanbook.me") && [path hasPrefix:@"/zoom/"])
             || (hostIs(@"vk.com") && [path hasPrefix:@"/call/"])
             || (hostIs(@"max.ru") && [path hasPrefix:@"/joincall/"])
-            || (hostIs(@"ktalk.ru") && ![host isEqualToString:@"ktalk.ru"] && url.pathComponents.count == 2)) {
+            || (hostIs(@"ktalk.ru") && ![host isEqualToString:@"ktalk.ru"] && url.pathComponents.count == 2)
+            || ((hostIs(@"telemost.yandex.ru") || hostIs(@"telemost.360.yandex.ru"))
+                && ([path hasPrefix:@"/j/"] || [path hasPrefix:@"/join"]))) {
             meetingURL = url;
             *stop = YES;
         }
