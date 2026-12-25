@@ -2,4 +2,4 @@
 
 "NSCalendarsFullAccessUsageDescription" = "Itsycal ist nützlicher, wenn es Ereignisse aus Ihren Kalendern anzeigen kann. Sie können diese Einstellung in den Systemeinstellungen › Datenschutz & Sicherheit › Kalender ändern.";
 
-"NSRemindersFullAccessUsageDescription" = "Itsycal kann Ihre Erinnerungen zusammen mit Ihren Ereignissen anzeigen. Sie können diese Einstellung in den Systemeinstellungen › Datenschutz & Sicherheit › Erinnerungen ändern.";
+"NSRemindersFullAccessUsageDescription" = "Itsycal kann Ihre Erinnerungen zusammen mit Ihren Ereignissen anzeigen und neue hinzufügen. Sie können diese Einstellung in den Systemeinstellungen › Datenschutz & Sicherheit › Erinnerungen ändern.";

@@ -60,6 +60,7 @@ Itsycal je užitečnější, pokud může zobrazovat události z vašich kalend
 "Copy Meeting Link" = "Kopírovat odkaz na schůzku";
 /* Dark theme name */
 "Dark Theme" = "Tmavé téma";
+"Date" = "Datum";
 "Date & Time…" = "Datum a čas…";
 "Datetime pattern" = "Formát data a času";
 "Delete…" = "Smazat…";
@@ -70,6 +71,7 @@ Itsycal je užitečnější, pokud může zobrazovat události z vašich kalend
 "Donate" = "Darovat";
 "End Repeat:" = "Konec opakování:";
 "Ends:" = "Končí:";
+"Event" = "Událost";
 "Event List" = "Seznam událostí";
 /* Events prefs tab label */
 "Events" = "Události";
@@ -95,6 +97,7 @@ Itsycal je užitečnější, pokud může zobrazovat události z vašich kalend
 "Hide icon" = "Skrýt ikonu";
 "Highlight:" = "Zvýraznit:";
 "Itsycal cannot create a new event unless there is at least one calendar you have permission to modify." = "Itsycal nemůže vytvořit novou událost, pokud nemáte oprávnění k úpravám alespoň v jednom kalendáři.";
+"Itsycal cannot create a new reminder unless there is at least one list you have permission to modify." = "Itsycal nemůže vytvořit novou připomínku, pokud nemáte oprávnění k úpravám alespoň v jednom seznamu.";
 /* Accessibility description for menu bar icon showing the Itsycal face */
 "Itsycal face" = "Obličej Itsycal";
 "Itsycal is more useful when you allow it to add events to your calendars. You can change this setting in System Settings › Privacy & Security › Calendars." = "Itsycal je užitečnější, pokud mu povolíte přidávat události do vašich kalendářů. Toto nastavení můžete změnit v Nastavení systému › Soukromí a zabezpečení › Kalendáře.";
@@ -125,6 +128,7 @@ Ukončete prosím Itsycal, přesuňte jej do složky „Aplikace“ a znovu jej
 /* Repeat ends never */
 "Never" = "Nikdy";
 "New Event" = "Nová událost";
+"New Reminder" = "Nová připomínka";
 /* Tooltip for the calendar's button that shows the next month */
 "Next Month" = "Následující měsíc";
 "No events" = "Žádné události";
@@ -145,12 +149,14 @@ Ukončete prosím Itsycal, přesuňte jej do složky „Aplikace“ a znovu jej
 /* Tooltip for the calendar's button that shows the previous month */
 "Previous Month" = "Předchozí měsíc";
 "Quit Itsycal" = "Ukončit Itsycal";
+"Reminder" = "Připomínka";
 /* Heading in Settings before reminders access is granted */
 "Reminders" = "Připomínky";
 "Reminders access denied. You can change this setting in System Settings › Privacy & Security › Reminders" = "Přístup k připomínkám byl odepřen. Toto nastavení můžete změnit v Nastavení systému › Soukromí a zabezpečení › Připomínky";
 "Repeat:" = "Opakovat:";
 "Saturday" = "sobota";
 "Save Event" = "Uložit událost";
+"Save Reminder" = "Uložit připomínku";
 "Settings…" = "Nastavení…";
 "Show calendar weeks" = "Zobrazovat kalendářní týdny";
 "Show completed reminders" = "Zobrazovat vyřízené připomínky";
@@ -179,7 +185,9 @@ Ukončete prosím Itsycal, přesuňte jej do složky „Aplikace“ a znovu jej
 /* Alert box message when we fail to launch the Calendar application */
 "The Calendar application could not be found." = "Aplikaci Kalendář se nepodařilo najít.";
 "There are no modifiable calendars." = "Neexistují žádné kalendáře, které by bylo možné upravovat.";
+"There are no modifiable reminder lists." = "Neexistují žádné seznamy připomínek, které by bylo možné upravovat.";
 "Thursday" = "čtvrtek";
+"Time" = "Čas";
 /* Menu section header for the countdown timer */
 "Timer" = "Časovač";
 /* Accessibility label for the timer's minutes slider */
