@@ -25,6 +25,7 @@ typedef NS_OPTIONS(NSInteger, DOWMask) {
     DOWMaskSat  = 1 << 6,
 };
 
+@class MoCalCell;
 @protocol MoCalendarDelegate;
 
 // =========================================================================
@@ -61,6 +62,8 @@ typedef NS_OPTIONS(NSInteger, DOWMask) {
 
 // Should event dots use calendar colors?
 @property (nonatomic) BOOL useColoredDots;
+
+@property (nonatomic) BOOL showEventTitles;
 
 // DOW colums to highlight
 @property (nonatomic) DOWMask highlightedDOWs;
@@ -103,6 +106,9 @@ typedef NS_OPTIONS(NSInteger, DOWMask) {
 
 // The tooltip for a day, or nil if the day has no events.
 - (id<TooltipContent>)tooltipContentForDate:(MoDate)date;
+
+@optional
+- (void)configureEventDisplayForCell:(MoCalCell *)cell;
 
 @end
 

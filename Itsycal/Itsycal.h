@@ -27,6 +27,12 @@ extern NSString * const kClockFormat;
 extern NSString * const kHideIcon;
 extern NSString * const kShowLocation;
 extern NSString * const kShowEventDots;
+extern NSString * const kCalendarDisplayOptions;
+
+typedef NS_OPTIONS(NSUInteger, CalendarDisplayOptions) {
+    CalendarDisplayHighlightDates = 1 << 0,
+    CalendarDisplayShowEventTitles = 1 << 1,
+};
 extern NSString * const kUseColoredDots;
 extern NSString * const kBeepBeepOnTheHour;
 extern NSString * const kBaselineOffset;

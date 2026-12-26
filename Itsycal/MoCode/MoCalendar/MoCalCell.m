@@ -13,6 +13,7 @@
 @implementation MoCalCell
 {
     NSLayoutConstraint *_textFieldVerticalSpace;
+    NSTextField *_eventTitleLabel;
 }
 
 - (instancetype)init
@@ -87,8 +88,39 @@
     [self setNeedsDisplay:YES];
 }
 
-- (void)updateTextColor {
-    self.textField.textColor = self.isInCurrentMonth ? Theme.currentMonthTextColor : Theme.noncurrentMonthTextColor;
+- (void)setDateColor:(NSColor *)dateColor
+{
+    _dateColor = dateColor;
+    [self updateTextColor];
+}
+
+- (void)setEventTitle:(NSString *)eventTitle
+{
+    _eventTitle = [eventTitle copy];
+    if (_eventTitle.length && !_eventTitleLabel) {
+        _eventTitleLabel = [NSTextField labelWithString:@""];
+        _eventTitleLabel.translatesAutoresizingMaskIntoConstraints = NO;
+        _eventTitleLabel.font = [NSFont systemFontOfSize:9];
+        _eventTitleLabel.alignment = NSTextAlignmentCenter;
+        _eventTitleLabel.lineBreakMode = NSLineBreakByTruncatingTail;
+        _eventTitleLabel.maximumNumberOfLines = 1;
+        [self addSubview:_eventTitleLabel];
+        [NSLayoutConstraint activateConstraints:@[
+            [_eventTitleLabel.topAnchor constraintEqualToAnchor:_textField.bottomAnchor],
+            [_eventTitleLabel.leadingAnchor constraintEqualToAnchor:self.leadingAnchor constant:2],
+            [_eventTitleLabel.trailingAnchor constraintEqualToAnchor:self.trailingAnchor constant:-2],
+        ]];
+    }
+    _eventTitleLabel.stringValue = _eventTitle ?: @"";
+    _eventTitleLabel.hidden = !_eventTitle.length;
+    [self updateTextColor];
+}
+
+- (void)updateTextColor
+{
+    NSColor *defaultColor = self.isInCurrentMonth ? Theme.currentMonthTextColor : Theme.noncurrentMonthTextColor;
+    _textField.textColor = self.dateColor ?: defaultColor;
+    _eventTitleLabel.textColor = defaultColor;
 }
 
 - (void)drawRect:(NSRect)dirtyRect
@@ -116,13 +148,13 @@
         [p stroke];
     }
     if (self.dotColors) {
-        CGFloat sz = SizePref.cellSize;
+        CGFloat sz = NSWidth(self.bounds);
         CGFloat dotWidth = SizePref.cellDotWidth;
         CGFloat dotSpacing = 1.5*dotWidth;
         NSRect r = NSMakeRect(0, 0, dotWidth, dotWidth);
         r.origin.y = self.bounds.origin.y + dotWidth + 2;
         if (self.dotColors.count == 0) {
-            [self.textField.textColor set];
+            [(self.isInCurrentMonth ? Theme.currentMonthTextColor : Theme.noncurrentMonthTextColor) set];
             r.origin.x = self.bounds.origin.x + sz/2.0 - dotWidth/2.0;
             [[NSBezierPath bezierPathWithOvalInRect:r] fill];
         }

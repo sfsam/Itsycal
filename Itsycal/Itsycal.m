@@ -19,6 +19,7 @@ NSString * const kMenuBarIconType = @"MenuBarIconType";
 NSString * const kShowMonthInIcon = @"ShowMonthInIcon";
 NSString * const kShowDayOfWeekInIcon = @"ShowDayOfWeekInIcon";
 NSString * const kShowMeetingIndicator = @"ShowMeetingIndicator";
+NSString * const kCalendarDisplayOptions = @"CalendarDisplayOptions";
 NSString * const kAllowOutsideApplicationsFolder = @"AllowOutsideApplicationsFolder";
 NSString * const kClockFormat = @"ClockFormat";
 NSString * const kHideIcon = @"HideIcon";

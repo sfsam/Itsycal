@@ -15,6 +15,9 @@
 
 @property (nonatomic, readonly) NSArray<MoCalCell *> *cells;
 @property (nonatomic, readonly) NSUInteger rows;
+@property (nonatomic) CGFloat minimumCellWidth;
+@property (nonatomic) CGFloat extraCellHeight;
+@property (nonatomic, readonly) CGFloat cellWidth;
 
 - (instancetype)initWithRows:(NSUInteger)rows columns:(NSUInteger)cols horizontalMargin:(NSUInteger)hMargin verticalMargin:(NSUInteger)vMargin;
 

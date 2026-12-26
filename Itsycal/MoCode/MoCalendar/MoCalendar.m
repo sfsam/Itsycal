@@ -403,12 +403,28 @@ static const CFTimeInterval kSnapDuration = 0.15;
     [self.delegate calendarUpdated:self];
 }
 
+- (void)setShowEventTitles:(BOOL)showEventTitles
+{
+    if (_showEventTitles == showEventTitles) {
+        return;
+    }
+    _showEventTitles = showEventTitles;
+    [self finishResizing];
+    [self unhighlightCells];
+    _dateGrid.extraCellHeight = _weekGrid.extraCellHeight = showEventTitles ? 13 : 0;
+    _dateGrid.minimumCellWidth = _dowGrid.minimumCellWidth = showEventTitles ? 52 : 0;
+    [self setNeedsDisplay:YES];
+}
+
 - (void)reloadData
 {
     for (MoCalCell *c in _dateGrid.cells) {
         c.dotColors = self.showEventDots
             ? [self.delegate dotColorsForDate:c.date useColor:self.useColoredDots]
             : nil;
+        if ([self.delegate respondsToSelector:@selector(configureEventDisplayForCell:)]) {
+            [self.delegate configureEventDisplayForCell:c];
+        }
     }
     // The events changed.
     [self.tooltipController reloadContent];
@@ -970,7 +986,7 @@ static const CFTimeInterval kSnapDuration = 0.15;
     NSRectFill(self.bounds);
     
     CGFloat radius = SizePref.cellRadius + 3;
-    CGFloat sz = SizePref.cellSize;
+    CGFloat sz = _dateGrid.cellWidth;
     if (self.highlightedDOWs) {
         NSRect weekendRect = [self convertRect:[_dateGrid cellsRect] fromView:_dateGrid];
         weekendRect.size.width = sz;
